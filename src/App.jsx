@@ -1,4 +1,5 @@
 import { useState, useEffect, useRef } from "react";
+import partyNewsData from "./partyNews.json";
 const PARTIES = [
   {
     id: "s",
@@ -317,7 +318,7 @@ const PARTIES = [
     name: "Centerpartiet",
     short: "C",
     color: "#009933",
-    leader: "Muharrem Demirok",
+    leader: "Elisabeth Thand Ringqvist",
     founded: 1913,
     ideology: "Socialliberalism, grön politik",
     tagline: "Decentralisering, företagande och hållbarhet",
@@ -473,7 +474,7 @@ const PARTIES = [
     name: "Liberalerna",
     short: "L",
     color: "#006AB3",
-    leader: "Johan Pehrson",
+    leader: "Simona Mohamsson",
     founded: 1934,
     ideology: "Socialliberalism",
     tagline: "Kunskap, frihet och möjligheter",
@@ -660,11 +661,11 @@ const STANCE_SPECTRUM = {
 const COLLABORATION_DATA = {
   "s-v": { label: "S + V", history: "Vänsterpartiet har historiskt stöttat S-ledda regeringar utan att ingå i dem. V var budgetstöd åt Löfven och Andersson.", dynamic: "Nära i välfärd och ekonomi, men V är mer radikalt. S håller V på armlängds avstånd för att inte skrämma mittenväljare.", likelihood: "Hög" },
   "s-mp": { label: "S + MP", history: "Regeringspartners 2014–2022. MP ingick i båda Löfvens och Anderssons regeringar.", dynamic: "Naturliga partners i klimat och migration (historiskt). MP:s låga opinionssiffror gör dem till en osäker partner.", likelihood: "Hög" },
-  "s-c": { label: "S + C", history: "Januariavtalet 2019–2021 — C stöttade S-regeringen mot löften om liberal reformpolitik. Historiskt ovanligt samarbete över blockgränsen.", dynamic: "C har sedan dess återvänt till högerblocket under Demirok. Samarbete möjligt men politiskt kostsamt för båda.", likelihood: "Medel" },
+  "s-c": { label: "S + C", history: "Januariavtalet 2019–2021 — C stöttade S-regeringen mot löften om liberal reformpolitik. Historiskt ovanligt samarbete över blockgränsen.", dynamic: "C har sedan dess återvänt till högerblocket under Thand Ringqvist. Samarbete möjligt men politiskt kostsamt för båda.", likelihood: "Medel" },
   "m-kd": { label: "M + KD", history: "Nära allianspartners sedan 2006. Ingick i Reinfeldts och nu Kristerssons regeringar.", dynamic: "Starkt ideologiskt band i ekonomi, familj och trygghet. KD:s sjukvårdsfokus kompletterar M.", likelihood: "Mycket hög" },
   "m-sd": { label: "M + SD", history: "Historiskt avstånd, men Tidöavtalet 2022 innebar att SD blev stödparti till M-ledd regering. Paradigmskifte i svensk politik.", dynamic: "SD har stort inflytande på migration och kriminalpolitik. M balanserar mellan SD:s krav och liberala värden.", likelihood: "Hög" },
   "m-l": { label: "M + L", history: "Allianspartners sedan 2004. L ingår i Tidöavtalet och Kristerssons regering.", dynamic: "L slits mellan lojalitet till M och obehag inför SD-samarbetet. Utbildning är L:s profilfråga inom samarbetet.", likelihood: "Hög" },
-  "m-c": { label: "M + C", history: "Allianspartners 2006–2019. C bröt med alliansen genom Januariavtalet men har återvänt under Demirok.", dynamic: "Delar synen på företagande och marknad. Skiljer sig i klimat, landsbygd och delvis migration.", likelihood: "Medel-hög" },
+  "m-c": { label: "M + C", history: "Allianspartners 2006–2019. C bröt med alliansen genom Januariavtalet men har återvänt under Thand Ringqvist.", dynamic: "Delar synen på företagande och marknad. Skiljer sig i klimat, landsbygd och delvis migration.", likelihood: "Medel-hög" },
   "kd-sd": { label: "KD + SD", history: "Samarbetar via Tidöavtalet sedan 2022. Delar konservativ värdegrund.", dynamic: "Närmare varandra ideologiskt än vad som ofta framställs — familj, tradition, trygghet. KD mer EU-positiv.", likelihood: "Hög" },
   "v-mp": { label: "V + MP", history: "Stödjer ofta samma S-ledda regeringar men har sällan direkt samarbete.", dynamic: "Delar klimatambition och humanitär migrationssyn. V mer systemkritiskt ekonomiskt.", likelihood: "Medel" },
   "s-sd": { label: "S + SD", history: "Inget formellt samarbete. S har konsekvent avvisat SD-samarbete.", dynamic: "Delar vissa välfärdspositioner och har i praktiken närmat sig i migrationsfrågan. Samarbete politiskt otänkbart för S i nuläget.", likelihood: "Mycket låg" },
@@ -873,7 +874,7 @@ function App() {
         body: JSON.stringify({
           model: "claude-sonnet-4-20250514",
           max_tokens: 1000,
-          system: "Du är en neutral, kunnig svensk politisk analytiker. Svara på svenska. Var saklig, balanserad och undvik att ta ställning. Ge konkreta exempel. Håll svaret koncist men informativt (max 3-4 stycken).",
+          system: "Du är en neutral, kunnig svensk politisk analytiker. Svara på svenska. Var saklig, balanserad och undvik att ta ställning. Ge konkreta exempel. Håll svaret koncist men informativt (max 3-4 stycken). Använd web search för att verifiera fakta och ge aktuell information.",
           messages: [{ role: "user", content: prompt }]
         })
       });
@@ -1173,6 +1174,44 @@ function App() {
                   </div>
                 );
               })}
+            </div>
+            {/* === AKTUELLA NYHETER === */}
+            <div style={{ marginTop: 24 }}>
+              <h3 style={{ fontFamily: "'DM Sans', sans-serif", fontSize: 16, fontWeight: 600, color: "#fff", marginBottom: 14 }}>
+                📰 Aktuella nyheter
+              </h3>
+              {partyNewsData.parties[selectedParty.id]?.length > 0 ? (
+                <div style={{ display: "grid", gap: 10 }}>
+                  {partyNewsData.parties[selectedParty.id].map((news, i) => (
+                    <div key={i} className="card" style={{ padding: 16, cursor: "default", animation: `fadeIn 0.4s ease-out ${i * 0.08}s both` }}>
+                      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", gap: 12 }}>
+                        <div>
+                          <h4 style={{ fontFamily: "'DM Sans', sans-serif", fontSize: 14, fontWeight: 600, color: "#e8e6e3", marginBottom: 4 }}>
+                            {news.headline}
+                          </h4>
+                          <p style={{ fontSize: 13, color: "#999", lineHeight: 1.5, fontFamily: "'DM Sans', sans-serif" }}>
+                            {news.summary}
+                          </p>
+                        </div>
+                        {news.date && (
+                          <span style={{ fontSize: 11, color: "#555", fontFamily: "'DM Sans', sans-serif", whiteSpace: "nowrap", flexShrink: 0 }}>
+                            {news.date}
+                          </span>
+                        )}
+                      </div>
+                    </div>
+                  ))}
+                  <p style={{ fontSize: 11, color: "#555", fontStyle: "italic", fontFamily: "'DM Sans', sans-serif", textAlign: "center", marginTop: 4 }}>
+                    ⚠ AI-sammanfattat · Senast uppdaterad: {partyNewsData.lastUpdated || "–"} · Verifiera mot nyhetsmedier
+                  </p>
+                </div>
+              ) : (
+                <div className="card" style={{ padding: 20, cursor: "default" }}>
+                  <p style={{ fontSize: 13, color: "#666", fontFamily: "'DM Sans', sans-serif", textAlign: "center" }}>
+                    Inga stora händelser rapporterade just nu.
+                  </p>
+                </div>
+              )}
             </div>
           </div>
         )}

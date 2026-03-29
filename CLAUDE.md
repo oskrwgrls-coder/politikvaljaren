@@ -101,6 +101,27 @@ Stora händelser per parti sedan senaste valet (2022):
 * Neutral presentation — fakta, inte värdering
 * AI-genererat med websökning för aktuell data
 
+### 6b. Aktuellt nyhetsflöde per parti (✅ Klar)
+
+Visar viktiga händelser direkt i partivyn — enbart stora saker:
+
+* Partiledarbyte, stora politiska kursändringar, avgörande riksdagsbeslut, allvarliga skandaler
+* Data lagras i `src/partyNews.json`, hämtas av `scripts/fetch-news.mjs` (körs dagligen)
+* Visas automatiskt i partivyn — ingen knapp, ingen laddning
+* Om inga stora händelser finns visas sektionen inte alls
+* Kort format: rubrik + sammanfattning + datum
+* Markerat som AI-sammanfattat med senast-uppdaterad-datum
+
+### 6c. Fact check-system (✅ Klar)
+
+Bakgrundsverifiering av grundfakta — inte en användarfunktion utan en underhållsprocess:
+
+* Verifieringsskript (`scripts/fact-check.mjs`) som kan köras periodiskt (t.ex. dagligen)
+* Kontrollerar partiledare, ideologi, politiska hållningar och nyckelpunkter mot aktuella källor via Claude API med web search
+* Genererar rapport med status per parti och flaggar inaktuell information
+* AI-fördjupningar i appen använder web search för att ge aktuell information
+* Syftet: säkerställa att informationen besökaren ser alltid är korrekt och uppdaterad
+
 ### 7. Framtidsscenarier & koalitionsanalys (🔜 Fas 3)
 
 AI-genererade scenarion baserade på olika regeringskonstellationer:
@@ -145,6 +166,8 @@ Interaktiv frågeserie som matchar användarens åsikter mot partierna:
 **Fas 3 — Nyheter, framtid och quiz**
 
 * Nyhetshistorik per parti
+* Aktuellt nyhetsflöde per parti (✅ klar)
+* Fact check-system (✅ klar)
 * Framtidsscenarier
 * "Hitta ditt parti"-quiz
 
